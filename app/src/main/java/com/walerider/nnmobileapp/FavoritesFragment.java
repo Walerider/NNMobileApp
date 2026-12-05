@@ -1,97 +1,72 @@
 package com.walerider.nnmobileapp;
 
-import android.database.Cursor;
-import android.database.sqlite.SQLiteDatabase;
 import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.TextView;
 
-import androidx.constraintlayout.widget.ConstraintLayout;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
 import androidx.recyclerview.widget.RecyclerView;
 
-import android.util.Log;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.TextView;
-import android.widget.Toast;
+import com.walerider.nnmobileapp.data.AppDatabase;
+import com.walerider.nnmobileapp.data.Position;
+import com.walerider.nnmobileapp.data.SessionManager;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
+
 
 public class FavoritesFragment extends Fragment {
 
-
-    private SQLiteDatabase db;
-    private List<FavoriteItem> favoriteItems = new ArrayList<>();
-    private RecyclerView recyclerView;
+    private final List<Position> favoritePositions = new ArrayList<>();
     private TextView favoritesInfo;
+
     public FavoritesFragment() {
     }
 
-
-    public static FavoritesFragment newInstance(String param1, String param2) {
-        FavoritesFragment fragment = new FavoritesFragment();
-        return fragment;
-    }
-
+    @Nullable
     @Override
-    public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-
-    }
-
-    @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container,
+    public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_favorites, container, false);
-        MainActivity activity = (MainActivity) getActivity();
+        MainActivity activity = (MainActivity) requireActivity();
+        SessionManager session = activity.getSessionManager();
+        AppDatabase database = activity.getDatabase();
+
         favoritesInfo = view.findViewById(R.id.favoritesInfo);
-        if(activity.isLogin()){
-        FavoritesAdapter.FavoritesItemClickListener favoritesItemClickListener = new FavoritesAdapter.FavoritesItemClickListener() {
-            @Override
-            public void onItemClick(FavoriteItem favoriteItem, int position) {
-                NavHostFragment navHostFragment = (NavHostFragment) getActivity().getSupportFragmentManager().findFragmentById(R.id.fragmentContainerView);
-                NavController navController = navHostFragment.getNavController();
-                Bundle bundle = new Bundle();
-                bundle.putDouble("latitudePos", Double.parseDouble(favoriteItem.getCoordinates().split(",")[0]));
-                bundle.putDouble("longitudePos", Double.parseDouble(favoriteItem.getCoordinates().split(",")[1]));
-                navController.navigate(R.id.homeFragment,bundle);
-            }
-        };
-        db = activity.getDb();
-        Cursor query = db.rawQuery("SELECT * FROM users_favorites WHERE user_login ='" + activity.getLogin() + "'",null);
-        FavoritesAdapter adapter = new FavoritesAdapter(getActivity(),favoriteItems,favoritesItemClickListener);
-        recyclerView = view.findViewById(R.id.RecView);
-        recyclerView.setAdapter(adapter);
-        while (query.moveToNext()){
-            Cursor queryInWhile = db.rawQuery("SELECT * FROM positions WHERE title='" + query.getString(1) + "'",null);
-            queryInWhile.moveToNext();
-            favoriteItems.add(new FavoriteItem(queryInWhile.getInt(3),queryInWhile.getString(1),queryInWhile.getString(0),queryInWhile.getString(2)));
-        }
-        if(favoriteItems.size() == 0){
-            favoritesInfo.setText("У вас нету избранных мест. Пора поискать!");
+        RecyclerView recyclerView = view.findViewById(R.id.RecView);
+
+        if (!session.isLoggedIn()) {
+            favoritesInfo.setText(R.string.not_logged_in);
+            return view;
         }
 
-        }
-        else {
-            favoritesInfo.setText("Вы ещё не вошли в аккаунт");
-        }
+        favoritePositions.clear();
+        favoritePositions.addAll(database.getFavorites(session.getLogin()));
 
+        if (favoritePositions.isEmpty()) {
+            favoritesInfo.setText(R.string.no_favorites);
+        } else {
+            recyclerView.setAdapter(new FavoritesAdapter(favoritePositions, this::openOnMap));
+        }
         return view;
     }
 
-    @Override
-    public void onStart() {
+    private void openOnMap(Position position) {
+        NavHostFragment navHostFragment = (NavHostFragment) requireActivity()
+                .getSupportFragmentManager().findFragmentById(R.id.fragmentContainerView);
+        NavController navController = navHostFragment.getNavController();
 
-        super.onStart();
-    }
-
-    @Override
-    public void onStop() {
-        favoriteItems.clear();
-        super.onStop();
+        Bundle args = new Bundle();
+        args.putString(Position.ARG_TITLE, position.getTitle());
+        args.putString(Position.ARG_COORDINATES, position.getCoordinates());
+        args.putString(Position.ARG_ADDRESS, position.getAddress());
+        args.putInt(Position.ARG_PHOTO, position.getPhotoResId());
+        navController.navigate(R.id.homeFragment, args);
     }
 }

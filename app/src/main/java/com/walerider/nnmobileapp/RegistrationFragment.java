@@ -1,172 +1,100 @@
 package com.walerider.nnmobileapp;
 
-import android.content.Context;
-import android.database.Cursor;
-import android.database.sqlite.SQLiteDatabase;
 import android.os.Bundle;
-
-import androidx.fragment.app.Fragment;
-import androidx.fragment.app.FragmentManager;
-import androidx.navigation.NavController;
-import androidx.navigation.fragment.NavHostFragment;
-
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.Toast;
 
-import java.io.FileNotFoundException;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStreamWriter;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+import androidx.navigation.NavController;
+import androidx.navigation.fragment.NavHostFragment;
 
+import com.walerider.nnmobileapp.data.AppDatabase;
+import com.walerider.nnmobileapp.data.SessionManager;
 
 public class RegistrationFragment extends Fragment {
 
-    private Button redirectButtonInRegister;
-    private Button regButton;
-    NavHostFragment navHostFragment;
-    NavController navController;
+    private static final int MIN_PASSWORD_LENGTH = 8;
+
     private EditText fullNameEditText;
-    private EditText regLoginEditText;
-    private EditText regPasswordEditText;
-    private SQLiteDatabase db;
-    private EditText regRepeatPasswordEditText;
-    private MainActivity activity;
-    private boolean isBeingOnline;
+    private EditText loginEditText;
+    private EditText passwordEditText;
+    private EditText repeatPasswordEditText;
+    private NavController navController;
 
     public RegistrationFragment() {
     }
-    @Override
-    public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
 
-    }
-
+    @Nullable
     @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container,
+    public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-        activity = (MainActivity) getActivity();
         View view = inflater.inflate(R.layout.fragment_registration, container, false);
-        regButton = view.findViewById(R.id.RegButton);
-        navHostFragment = (NavHostFragment) activity.getSupportFragmentManager().findFragmentById(R.id.fragmentContainerView);
+        MainActivity activity = (MainActivity) requireActivity();
+        AppDatabase database = activity.getDatabase();
+        SessionManager session = activity.getSessionManager();
+
+        NavHostFragment navHostFragment = (NavHostFragment) requireActivity()
+                .getSupportFragmentManager().findFragmentById(R.id.fragmentContainerView);
         navController = navHostFragment.getNavController();
-        activity.getBottomNavigationView().setSelectedItemId(R.id.profileFragment);
-        regRepeatPasswordEditText = view.findViewById(R.id.RepeatPasswordEditText);
-        regPasswordEditText = view.findViewById(R.id.RegPasswordEditText);
-        regLoginEditText = view.findViewById(R.id.RegLoginEditText);
+
         fullNameEditText = view.findViewById(R.id.FullNameEditText);
-        redirectButtonInRegister = view.findViewById(R.id.registerRedirect);
-        regButton.setOnClickListener(v -> {
-            boolean allChecked = checkRegisterFields();
-            if(allChecked){
-                db = activity.getDb();
-                Cursor query =
-                        db.rawQuery("SELECT * FROM users where login = '" + regLoginEditText.getText() + "'",null);
-                if(!query.moveToFirst()){
-                    writeToFile(String.valueOf(fullNameEditText.getText()),getContext(),"login");
-                    checkLogin();
-                    activity.setLogin(regLoginEditText.getText().toString());
-                    db.execSQL("INSERT INTO users VALUES('" + regLoginEditText.getText() + "','" + fullNameEditText.getText() +"','" + regPasswordEditText.getText() + "');");
-                    navController.navigate(R.id.profileFragment);
-                }else{
-                    regLoginEditText.setError("Пользователь с таким логином уже существует");
-                }
+        loginEditText = view.findViewById(R.id.RegLoginEditText);
+        passwordEditText = view.findViewById(R.id.RegPasswordEditText);
+        repeatPasswordEditText = view.findViewById(R.id.RepeatPasswordEditText);
+
+        view.<Button>findViewById(R.id.registerRedirect)
+                .setOnClickListener(v -> navController.navigate(R.id.enterFragment));
+
+        view.<Button>findViewById(R.id.RegButton).setOnClickListener(v -> {
+            if (!areFieldsValid()) {
+                return;
             }
+            String login = loginEditText.getText().toString();
+            if (database.isLoginTaken(login)) {
+                loginEditText.setError(getString(R.string.login_already_exists));
+                return;
+            }
+            String fio = fullNameEditText.getText().toString();
+            String password = passwordEditText.getText().toString();
+            database.insertUser(login, fio, password);
+            session.signIn(login, fio);
+            navController.navigate(R.id.profileFragment);
         });
-        redirectButtonInRegister.setOnClickListener(v ->{
-            navController.navigate(R.id.enterFragment);
-        });
-        isBeingOnline = true;
         return view;
     }
 
-    @Override
-    public void onPause() {
-        super.onPause();
-    }
-
-    private boolean checkRegisterFields(){
-        if(fullNameEditText.length() == 0 && regLoginEditText.length() == 0
-                && regPasswordEditText.length() == 0){
-            fullNameEditText.setError("Введите ваше ФИО");
-            regLoginEditText.setError("Введите логин");
-            regPasswordEditText.setError("Введите пароль");
-            return false;
-        } else if(fullNameEditText.length() == 0 && regLoginEditText.length() == 0
-                && regRepeatPasswordEditText.length() == 0){
-            fullNameEditText.setError("Введите ваше ФИО");
-            regLoginEditText.setError("Введите логин");
-            regRepeatPasswordEditText.setError("Введите пароль ещё раз");
-            return false;
-        } else if(fullNameEditText.length() == 0 && regLoginEditText.length() == 0){
-            fullNameEditText.setError("Введите ваше ФИО");
-            regLoginEditText.setError("Введите логин");
-            return false;
-        } else if(fullNameEditText.length() == 0 && regPasswordEditText.length() == 0){
-            fullNameEditText.setError("Введите ваше ФИО");
-            regPasswordEditText.setError("Введите пароль");
-            return false;
-        }else if(fullNameEditText.length() == 0 && regRepeatPasswordEditText.length() == 0){
-            fullNameEditText.setError("Введите ваше ФИО");
-            regRepeatPasswordEditText.setError("Введите пароль ещё раз");
-            return false;
-        }else if(regLoginEditText.length() == 0 && regPasswordEditText.length() == 0){
-            regLoginEditText.setError("Введите логин");
-            regPasswordEditText.setError("Введите пароль");
-            return false;
-        }else if(regLoginEditText.length() == 0 && regRepeatPasswordEditText.length() == 0){
-            regLoginEditText.setError("Введите логин");
-            regRepeatPasswordEditText.setError("Введите пароль ещё раз");
-            return false;
-        }else if(regPasswordEditText.length() == 0 && regRepeatPasswordEditText.length() == 0){
-            regPasswordEditText.setError("Введите пароль");
-            regRepeatPasswordEditText.setError("Введите пароль ещё раз");
-            return false;
-        }else if(regLoginEditText.length() == 0){
-            regLoginEditText.setError("Введите логин");
-            return false;
-        }else if(fullNameEditText.length() == 0){
-            fullNameEditText.setError("Введите ваше ФИО");
-            return false;
-        }else if(regPasswordEditText.length() == 0){
-            regPasswordEditText.setError("Введите пароль");
-            return false;
-        } else if (regRepeatPasswordEditText.length() == 0) {
-            regRepeatPasswordEditText.setError("Введите пароль ещё раз");
-            return false;
-        }else if(regPasswordEditText.length() < 8){
-            regPasswordEditText.setError("Введите пароль больше 8 символов");
-        }else if(!regPasswordEditText.getText().toString().equals(regRepeatPasswordEditText.getText().toString())){
-            regPasswordEditText.setError("Пароль и повтор пароля разные");
-            regRepeatPasswordEditText.setError("Пароль и повтор пароля разные");
+    private boolean areFieldsValid() {
+        boolean valid = true;
+        if (fullNameEditText.length() == 0) {
+            fullNameEditText.setError(getString(R.string.enter_full_name));
+            valid = false;
         }
-        return true;
-    }
-    protected void checkLogin(){
-        try {
-            InputStream inputStream = getActivity().openFileInput("login.txt");
-            Log.e("login","login");
-            activity.setLogin(true);
-            inputStream.close();
-        }catch (FileNotFoundException e){
-            activity.setLogin(false);
-        } catch (IOException e) {
-            Log.e("login", "Can not read file: " + e);
+        if (loginEditText.length() == 0) {
+            loginEditText.setError(getString(R.string.enter_login));
+            valid = false;
         }
-    }
-    private void writeToFile(String data, Context context, String fileName) {
-        try {
-            OutputStreamWriter outputStreamWriter = new OutputStreamWriter(context.openFileOutput(fileName +".txt",getContext().MODE_PRIVATE));
-            outputStreamWriter.write(data);
-            outputStreamWriter.close();
+        if (passwordEditText.length() == 0) {
+            passwordEditText.setError(getString(R.string.enter_password));
+            valid = false;
+        } else if (passwordEditText.length() < MIN_PASSWORD_LENGTH) {
+            passwordEditText.setError(getString(R.string.password_too_short));
+            valid = false;
         }
-        catch (IOException e) {
-            Log.e("Exception", "File write failed: " + e);
+        if (repeatPasswordEditText.length() == 0) {
+            repeatPasswordEditText.setError(getString(R.string.repeat_password));
+            valid = false;
         }
+        if (valid && !passwordEditText.getText().toString()
+                .equals(repeatPasswordEditText.getText().toString())) {
+            passwordEditText.setError(getString(R.string.passwords_do_not_match));
+            repeatPasswordEditText.setError(getString(R.string.passwords_do_not_match));
+            valid = false;
+        }
+        return valid;
     }
-
 }
