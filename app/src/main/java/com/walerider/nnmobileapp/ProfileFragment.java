@@ -15,9 +15,7 @@ import androidx.navigation.fragment.NavHostFragment;
 
 import com.walerider.nnmobileapp.data.SessionManager;
 
-/**
- * Profile screen: shows the logged-in user's full name and allows signing out.
- */
+
 public class ProfileFragment extends Fragment {
 
     private NavController navController;

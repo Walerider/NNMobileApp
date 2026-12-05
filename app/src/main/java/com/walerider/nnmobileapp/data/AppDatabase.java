@@ -14,13 +14,7 @@ import com.walerider.nnmobileapp.R;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Central access point to the application SQLite database.
- *
- * <p>All SQL statements live here so that fragments and activities never
- * concatenate user input into raw queries (which was a SQL-injection risk in
- * the previous version of this code).</p>
- */
+
 public class AppDatabase extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "app.db";
@@ -51,7 +45,6 @@ public class AppDatabase extends SQLiteOpenHelper {
                     "FOREIGN KEY (user_login) REFERENCES " + TABLE_USERS + "(login), " +
                     "FOREIGN KEY (favorite_title) REFERENCES " + TABLE_POSITIONS + "(title))";
 
-    /** Seed positions inserted on first launch: title, coordinates, address, photo resource. */
     private static final Object[][] SEED_POSITIONS = {
             {"Собор Александра Невского", "56.844068,53.200970",
                     "улица Максима Горького, 66", R.drawable.sobor},
@@ -95,8 +88,7 @@ public class AppDatabase extends SQLiteOpenHelper {
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        // Tables are created with CREATE TABLE IF NOT EXISTS, so an existing
-        // database only needs the seed data re-checked.
+
         seedData(db);
     }
 
@@ -140,10 +132,6 @@ public class AppDatabase extends SQLiteOpenHelper {
         }
     }
 
-    /**
-     * Returns the login of the user with the given full name (FIO), or
-     * {@code null} if no such user exists.
-     */
     @Nullable
     public String getLoginByFio(String fio) {
         try (Cursor cursor = getReadableDatabase().query(TABLE_USERS,
@@ -153,13 +141,7 @@ public class AppDatabase extends SQLiteOpenHelper {
         }
     }
 
-    /**
-     * Validates credentials.
-     *
-     * @return the stored FIO when login and password match, {@code null} when
-     *         the login does not exist and {@code ""} when the password is
-     *         wrong.
-     */
+
     @Nullable
     public String findUserForLogin(String login, String password) {
         try (Cursor cursor = getReadableDatabase().query(TABLE_USERS,
@@ -197,7 +179,6 @@ public class AppDatabase extends SQLiteOpenHelper {
                 SQLiteDatabase.CONFLICT_IGNORE);
     }
 
-    /** All positions stored in the database. */
     @NonNull
     public List<Position> getAllPositions() {
         List<Position> positions = new ArrayList<>();
@@ -210,7 +191,6 @@ public class AppDatabase extends SQLiteOpenHelper {
         return positions;
     }
 
-    /** Favorites of the given user, resolved against the positions table. */
     @NonNull
     public List<Position> getFavorites(String login) {
         List<Position> favorites = new ArrayList<>();

@@ -23,7 +23,6 @@ public class MainActivity extends AppCompatActivity {
         MapKitFactory.setApiKey(getString(R.string.yandex_mapkit_api_key));
         setContentView(R.layout.activity_main);
 
-        // Ensures the database (and its seed data) is created on first launch.
         AppDatabase.getInstance(this);
         sessionManager = new SessionManager(this);
 

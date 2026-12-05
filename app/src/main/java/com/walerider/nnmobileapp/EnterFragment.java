@@ -17,9 +17,7 @@ import androidx.navigation.fragment.NavHostFragment;
 import com.walerider.nnmobileapp.data.AppDatabase;
 import com.walerider.nnmobileapp.data.SessionManager;
 
-/**
- * Login screen.
- */
+
 public class EnterFragment extends Fragment {
 
     private EditText loginEditText;

@@ -16,9 +16,6 @@ import androidx.navigation.fragment.NavHostFragment;
 import com.walerider.nnmobileapp.data.AppDatabase;
 import com.walerider.nnmobileapp.data.SessionManager;
 
-/**
- * Registration screen.
- */
 public class RegistrationFragment extends Fragment {
 
     private static final int MIN_PASSWORD_LENGTH = 8;
@@ -71,10 +68,6 @@ public class RegistrationFragment extends Fragment {
         return view;
     }
 
-    /**
-     * Validates every field in a single pass — replaces the previous method
-     * that enumerated all possible empty-field combinations by hand.
-     */
     private boolean areFieldsValid() {
         boolean valid = true;
         if (fullNameEditText.length() == 0) {

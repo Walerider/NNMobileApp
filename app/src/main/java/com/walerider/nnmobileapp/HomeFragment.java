@@ -26,6 +26,7 @@ import com.google.android.gms.location.LocationResult;
 import com.google.android.gms.location.LocationServices;
 import com.walerider.nnmobileapp.data.AppDatabase;
 import com.walerider.nnmobileapp.data.Position;
+import com.yandex.mapkit.Animation;
 import com.yandex.mapkit.geometry.Point;
 import com.yandex.mapkit.map.CameraPosition;
 import com.yandex.mapkit.map.IconStyle;
@@ -36,10 +37,6 @@ import com.yandex.runtime.image.ImageProvider;
 
 import java.util.List;
 
-/**
- * Map screen: shows all known positions as placemarks and centers the camera
- * on the user's current location (or on a position passed via arguments).
- */
 public class HomeFragment extends Fragment {
 
     private static final int PERMISSION_REQUEST_CODE = 44;
@@ -56,7 +53,6 @@ public class HomeFragment extends Fragment {
     public HomeFragment() {
     }
 
-    /** Creates a fragment that opens the map centered on the given position. */
     public static HomeFragment newInstanceForPosition(Position position) {
         HomeFragment fragment = new HomeFragment();
         Bundle args = new Bundle();
@@ -100,7 +96,6 @@ public class HomeFragment extends Fragment {
         return view;
     }
 
-    /** Re-centers the map on the user's current location (used by the FAB). */
     private void moveToUserLocation() {
         targetPosition = null;
         moveCameraToLastKnownLocation();
@@ -157,8 +152,11 @@ public class HomeFragment extends Fragment {
     }
 
     private void centerOn(double latitude, double longitude) {
-        mapView.getMap().move(new CameraPosition(new Point(latitude, longitude),
-                DEFAULT_ZOOM, 0, 0));
+        mapView.getMapWindow().getMap().move(
+                new CameraPosition(new Point(latitude, longitude), 17f, 0f, 0f),
+                new Animation(Animation.Type.SMOOTH, 1f),
+                null
+        );
     }
 
     @SuppressLint("MissingPermission")

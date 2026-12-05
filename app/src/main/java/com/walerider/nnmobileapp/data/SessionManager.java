@@ -6,10 +6,6 @@ import androidx.annotation.Nullable;
 
 import com.walerider.nnmobileapp.util.SessionStore;
 
-/**
- * Keeps track of the currently logged-in user. Replaces the scattered,
- * duplicated login state that used to live in MainActivity and every fragment.
- */
 public class SessionManager {
 
     private final Context context;
@@ -25,7 +21,6 @@ public class SessionManager {
         restore();
     }
 
-    /** Reads the persisted session file (if any) and resolves the login. */
     public void restore() {
         String fio = SessionStore.read(context);
         if (fio == null) {
@@ -38,7 +33,6 @@ public class SessionManager {
         if (resolvedLogin != null) {
             login = resolvedLogin;
         } else {
-            // The saved name no longer matches any user: treat as logged out.
             loggedIn = false;
         }
     }
@@ -64,7 +58,6 @@ public class SessionManager {
         return login;
     }
 
-    /** Full name (FIO) of the current user, or {@code null} when logged out. */
     @Nullable
     public String getFullName() {
         return loggedIn ? database.getUserFio(login) : null;

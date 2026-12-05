@@ -23,4 +23,5 @@
     <string name="login_to_add_favorites">Войдите в аккаунт, чтобы добавлять избранное</string>
     <string name="not_logged_in">Вы ещё не вошли в аккаунт</string>
     <string name="no_favorites">У вас нету избранных мест. Пора поискать!</string>
+    <string name="responses_button">Отзывы о месте</string>
 </resources>

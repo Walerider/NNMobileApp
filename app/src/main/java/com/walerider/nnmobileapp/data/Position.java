@@ -2,9 +2,6 @@ package com.walerider.nnmobileapp.data;
 
 import android.text.TextUtils;
 
-/**
- * A point of interest stored in the {@code positions} table.
- */
 public class Position {
 
     public static final String ARG_TITLE = "position_title";
@@ -40,12 +37,10 @@ public class Position {
         return photoResId;
     }
 
-    /** Latitude part of the {@code "lat,lon"} coordinates string. */
     public double getLatitude() {
         return parseCoordinate(0);
     }
 
-    /** Longitude part of the {@code "lat,lon"} coordinates string. */
     public double getLongitude() {
         return parseCoordinate(1);
     }

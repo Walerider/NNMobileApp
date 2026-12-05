@@ -17,10 +17,6 @@ import com.walerider.nnmobileapp.data.AppDatabase;
 import com.walerider.nnmobileapp.data.Position;
 import com.walerider.nnmobileapp.data.SessionManager;
 
-/**
- * Details of a single position: photo, title, address and an
- * "add to favorites" action.
- */
 public class PositionFragment extends Fragment {
 
     private Position position;

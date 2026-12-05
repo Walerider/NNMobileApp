@@ -20,9 +20,7 @@ import com.walerider.nnmobileapp.data.SessionManager;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Shows the favorite places of the logged-in user.
- */
+
 public class FavoritesFragment extends Fragment {
 
     private final List<Position> favoritePositions = new ArrayList<>();
@@ -59,7 +57,6 @@ public class FavoritesFragment extends Fragment {
         return view;
     }
 
-    /** Opens HomeFragment with the map centered on the given position. */
     private void openOnMap(Position position) {
         NavHostFragment navHostFragment = (NavHostFragment) requireActivity()
                 .getSupportFragmentManager().findFragmentById(R.id.fragmentContainerView);

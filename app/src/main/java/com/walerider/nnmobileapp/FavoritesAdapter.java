@@ -12,9 +12,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.walerider.nnmobileapp.data.Position;
 
 import java.util.List;
-/**
- * RecyclerView adapter for the favorites list.
- */
+
 public class FavoritesAdapter extends RecyclerView.Adapter<FavoritesAdapter.ViewHolder> {
 
     interface OnItemClickListener {

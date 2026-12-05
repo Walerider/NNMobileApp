@@ -3,11 +3,6 @@ package com.walerider.nnmobileapp.util;
 import android.content.Context;
 import android.content.SharedPreferences;
 
-/**
- * Small helper for persisting the currently logged-in user's full name.
- * The session is stored in SharedPreferences (mode PRIVATE) instead of a
- * private app file. Previously this logic was copy-pasted into three classes.
- */
 public final class SessionStore {
 
     public static final String PREFS_NAME = "session";
@@ -21,7 +16,6 @@ public final class SessionStore {
                 .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
     }
 
-    /** @return the saved value, or {@code null} when nobody is logged in. */
     public static String read(Context context) {
         return prefs(context).getString(KEY_FIO, null);
     }
