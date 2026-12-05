@@ -8,6 +8,7 @@
 
     <!-- Location -->
     <string name="turn_on_location">Пожалуйста, включите определение местоположения…</string>
+    <string name="my_location">Моё местоположение</string>
 
     <!-- Auth & profile messages -->
     <string name="user_does_not_exist">Пользователя с таким логином не существует</string>

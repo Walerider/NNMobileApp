@@ -18,6 +18,7 @@ import androidx.annotation.Nullable;
 import androidx.core.app.ActivityCompat;
 import androidx.fragment.app.Fragment;
 
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationCallback;
 import com.google.android.gms.location.LocationRequest;
@@ -91,8 +92,18 @@ public class HomeFragment extends Fragment {
 
         mapView = view.findViewById(R.id.mapview);
         addPositionPlacemarks();
+
+        FloatingActionButton myLocationButton = view.findViewById(R.id.buttonMyLocation);
+        myLocationButton.setOnClickListener(v -> moveToUserLocation());
+
         moveCameraToLastKnownLocation();
         return view;
+    }
+
+    /** Re-centers the map on the user's current location (used by the FAB). */
+    private void moveToUserLocation() {
+        targetPosition = null;
+        moveCameraToLastKnownLocation();
     }
 
     private void addPositionPlacemarks() {

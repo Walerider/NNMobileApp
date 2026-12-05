@@ -12,6 +12,7 @@
 
     <!-- Location -->
     <string name="turn_on_location">Please turn on your location…</string>
+    <string name="my_location">My location</string>
 
     <!-- Auth & profile messages -->
     <string name="user_does_not_exist">Пользователя с таким логином не существует</string>
