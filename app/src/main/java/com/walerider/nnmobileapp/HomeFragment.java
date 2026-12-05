@@ -117,7 +117,7 @@ public class HomeFragment extends Fragment {
 
     private final MapObjectTapListener placemarkTapListener = (mapObject, point) -> {
         if (mapObject.getUserData() instanceof Position) {
-            getParentFragmentManager().beginTransaction()
+            getActivity().getSupportFragmentManager().beginTransaction()
                     .replace(R.id.fragmentContainerView,
                             PositionFragment.newInstance((Position) mapObject.getUserData()))
                     .addToBackStack(null)
