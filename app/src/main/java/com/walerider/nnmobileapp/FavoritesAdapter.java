@@ -1,63 +1,62 @@
 package com.walerider.nnmobileapp;
 
-import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.walerider.nnmobileapp.data.Position;
+
 import java.util.List;
-
+/**
+ * RecyclerView adapter for the favorites list.
+ */
 public class FavoritesAdapter extends RecyclerView.Adapter<FavoritesAdapter.ViewHolder> {
-    interface FavoritesItemClickListener{
-        void onItemClick(FavoriteItem favoriteItem, int position);
-    }
-    private final LayoutInflater inflater;
-    private final List<FavoriteItem> favoriteItems;
-    private final FavoritesItemClickListener onClickListener;
 
-    public FavoritesAdapter(Context context, List<FavoriteItem> favoriteItems,
-                            FavoritesItemClickListener onClickListener) {
-        this.inflater = LayoutInflater.from(context);
-        this.favoriteItems = favoriteItems;
-        this.onClickListener = onClickListener;
+    interface OnItemClickListener {
+        void onItemClick(Position position);
+    }
+
+    private final List<Position> positions;
+    private final OnItemClickListener clickListener;
+
+    public FavoritesAdapter(List<Position> positions, OnItemClickListener clickListener) {
+        this.positions = positions;
+        this.clickListener = clickListener;
     }
 
     @NonNull
     @Override
-    public FavoritesAdapter.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View view = inflater.inflate(R.layout.favorite_rec_item,parent,false);
+    public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        View view = LayoutInflater.from(parent.getContext())
+                .inflate(R.layout.favorite_rec_item, parent, false);
         return new ViewHolder(view);
     }
 
     @Override
-    public void onBindViewHolder(@NonNull FavoritesAdapter.ViewHolder holder, int position) {
-        FavoriteItem favoriteItem = favoriteItems.get(position);
-        holder.titleView.setText(favoriteItem.getTitle());
-        holder.imageView.setImageResource(favoriteItem.getMainImage());
-        holder.addressView.setText(favoriteItem.getAddress());
-        holder.itemView.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                onClickListener.onItemClick(favoriteItem,position);
-            }
-        });
+    public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
+        Position item = positions.get(position);
+        holder.titleView.setText(item.getTitle());
+        holder.addressView.setText(item.getAddress());
+        holder.imageView.setImageResource(item.getPhotoResId());
+        holder.itemView.setOnClickListener(v -> clickListener.onItemClick(item));
     }
 
     @Override
     public int getItemCount() {
-        return favoriteItems.size();
+        return positions.size();
     }
-    public static class ViewHolder extends RecyclerView.ViewHolder {
+
+    static class ViewHolder extends RecyclerView.ViewHolder {
         final ImageView imageView;
         final TextView titleView;
         final TextView addressView;
-        ViewHolder(View view){
+
+        ViewHolder(View view) {
             super(view);
             imageView = view.findViewById(R.id.image);
             titleView = view.findViewById(R.id.title);

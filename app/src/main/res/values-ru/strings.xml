@@ -5,4 +5,21 @@
     <string name="home_name">Главная</string>
     <string name="favorite_name">Избранное</string>
     <string name="leave_feedback">Оставить отзыв</string>
+
+    <!-- Location -->
+    <string name="turn_on_location">Пожалуйста, включите определение местоположения…</string>
+
+    <!-- Auth & profile messages -->
+    <string name="user_does_not_exist">Пользователя с таким логином не существует</string>
+    <string name="wrong_password">Введён неправильный пароль</string>
+    <string name="login_already_exists">Пользователь с таким логином уже существует</string>
+    <string name="enter_login">Введите логин</string>
+    <string name="enter_password">Введите пароль</string>
+    <string name="enter_full_name">Введите ваше ФИО</string>
+    <string name="repeat_password">Введите пароль ещё раз</string>
+    <string name="password_too_short">Введите пароль больше 8 символов</string>
+    <string name="passwords_do_not_match">Пароль и повтор пароля разные</string>
+    <string name="login_to_add_favorites">Войдите в аккаунт, чтобы добавлять избранное</string>
+    <string name="not_logged_in">Вы ещё не вошли в аккаунт</string>
+    <string name="no_favorites">У вас нету избранных мест. Пора поискать!</string>
 </resources>

@@ -1,11 +1,6 @@
 package com.walerider.nnmobileapp;
 
-import android.database.Cursor;
-import android.database.sqlite.SQLiteDatabase;
 import android.os.Bundle;
-
-import androidx.fragment.app.Fragment;
-
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -14,58 +9,74 @@ import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+
+import com.walerider.nnmobileapp.data.AppDatabase;
+import com.walerider.nnmobileapp.data.Position;
+import com.walerider.nnmobileapp.data.SessionManager;
+
+/**
+ * Details of a single position: photo, title, address and an
+ * "add to favorites" action.
+ */
 public class PositionFragment extends Fragment {
-    private SQLiteDatabase db;
-    String data;
-    ImageView imageView;
-    TextView titleTextView;
-    TextView addressTextView;
-    Button addToFavoritesButton;
+
+    private Position position;
+
     public PositionFragment() {
-        // Required empty public constructor
     }
 
-    public PositionFragment(String data) {
-        this.data = data;
-    }
-
-    public static PositionFragment newInstance(String param1, String param2) {
+    public static PositionFragment newInstance(Position position) {
         PositionFragment fragment = new PositionFragment();
-
+        Bundle args = new Bundle();
+        args.putString(Position.ARG_TITLE, position.getTitle());
+        args.putString(Position.ARG_COORDINATES, position.getCoordinates());
+        args.putString(Position.ARG_ADDRESS, position.getAddress());
+        args.putInt(Position.ARG_PHOTO, position.getPhotoResId());
+        fragment.setArguments(args);
         return fragment;
     }
 
     @Override
-    public void onCreate(Bundle savedInstanceState) {
+    public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Bundle args = getArguments();
+        if (args != null) {
+            position = new Position(
+                    args.getString(Position.ARG_TITLE),
+                    args.getString(Position.ARG_COORDINATES),
+                    args.getString(Position.ARG_ADDRESS),
+                    args.getInt(Position.ARG_PHOTO));
+        }
     }
 
+    @Nullable
     @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container,
+    public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-        MainActivity activity = (MainActivity)getActivity();
-        db = activity.getDb();
-        String[] dataSplit = data.split("_");
-
         View view = inflater.inflate(R.layout.fragment_position, container, false);
-        imageView = view.findViewById(R.id.imageViewPosition);
-        imageView.setImageResource(Integer.parseInt(dataSplit[2]));
-        titleTextView = view.findViewById(R.id.titleTextPosition);
-        titleTextView.setText(dataSplit[0]);
-        addressTextView = view.findViewById(R.id.addressTextPosition);
-        addressTextView.setText(dataSplit[1]);
-        addToFavoritesButton = view.findViewById(R.id.addToFavorites);
-        addToFavoritesButton.setOnClickListener(v -> {
-            if(!activity.isLogin()){
-                Toast.makeText(getContext(),"Войдите в аккаунт, чтобы добавлять избранное",Toast.LENGTH_LONG).show();
-            }else{
-                Cursor checkQuery = db.rawQuery("SELECT * FROM users_favorites WHERE user_login = '" + activity.getLogin() + "' AND favorite_title = '"
-                + dataSplit[0] + "';",null);
-                if(!checkQuery.moveToFirst()){
-                    db.execSQL("INSERT OR IGNORE INTO users_favorites VALUES('" + activity.getLogin() +"','" + dataSplit[0] + "');");
-                }
+        MainActivity activity = (MainActivity) requireActivity();
+        AppDatabase database = activity.getDatabase();
+        SessionManager session = activity.getSessionManager();
 
+        ImageView imageView = view.findViewById(R.id.imageViewPosition);
+        TextView titleTextView = view.findViewById(R.id.titleTextPosition);
+        TextView addressTextView = view.findViewById(R.id.addressTextPosition);
+        Button addToFavoritesButton = view.findViewById(R.id.addToFavorites);
+
+        imageView.setImageResource(position.getPhotoResId());
+        titleTextView.setText(position.getTitle());
+        addressTextView.setText(position.getAddress());
+
+        addToFavoritesButton.setOnClickListener(v -> {
+            if (!session.isLoggedIn()) {
+                Toast.makeText(requireContext(),
+                        R.string.login_to_add_favorites, Toast.LENGTH_LONG).show();
+                return;
             }
+            database.addFavorite(session.getLogin(), position.getTitle());
         });
         return view;
     }
